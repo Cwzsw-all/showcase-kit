@@ -265,10 +265,9 @@ class TemplateIntro:
         H0, W0 = arr.shape[:2]
         rects = json.loads(rects_path.read_text(encoding="utf-8")).get("rects", [])
         lum = arr.max(axis=2) * 0.9 + arr.mean(axis=2) * 0.1
-        mask = np.zeros((H0, W0), dtype=bool)
-        wmap = np.zeros((H0, W0), dtype=np.float32)
-        kind_w = {"title": 3.0, "image": 2.2, "svg": 2.2, "card": 0.55}
-        kind_gain = {"title": 1.18, "image": 0.98, "svg": 0.98, "card": 0.74}
+        # 区域类型图：1 卡片/正文 2 图片 3 SVG 4 大标题 5 图片/SVG 外框
+        kindmap = np.zeros((H0, W0), dtype=np.uint8)
+        kind_code = {"card": 1, "image": 2, "svg": 3, "title": 4}
         thr = float(cfg.get("threshold", 0.30))
         for r in rects:
             x0 = max(0, int(r["x"]))
@@ -278,12 +277,16 @@ class TemplateIntro:
             if x1 <= x0 or y1 <= y0:
                 continue
             kind = r.get("kind", "card")
+            km = kind_code.get(kind, 1)
+            region = kindmap[y0:y1, x0:x1]
             m = lum[y0:y1, x0:x1] > thr
-            if not m.any():
-                continue
-            mask[y0:y1, x0:x1] |= m
-            sub = wmap[y0:y1, x0:x1]
-            np.maximum(sub, np.where(m, kind_w.get(kind, 0.6), 0.0).astype(np.float32), out=sub)
+            region[m & (region < km)] = km
+            if kind in ("image", "svg") and (x1 - x0) > 8 and (y1 - y0) > 8:
+                bw = 2
+                kindmap[y0:y0 + bw, x0:x1] = 5
+                kindmap[y1 - bw:y1, x0:x1] = 5
+                kindmap[y0:y1, x0:x0 + bw] = 5
+                kindmap[y0:y1, x1 - bw:x1] = 5
 
         n_echo = int(self.N * 0.82)
         n_dust = self.N - n_echo
@@ -291,9 +294,12 @@ class TemplateIntro:
         col = np.zeros((self.N, 3), dtype=np.float32)
         gain = np.full(self.N, 0.32, dtype=np.float32)
 
-        ys_all, xs_all = np.nonzero(mask)
+        ys_all, xs_all = np.nonzero(kindmap > 0)
         if len(xs_all) > 0:
-            cand_w = wmap[ys_all, xs_all].astype(np.float64)
+            kinds = kindmap[ys_all, xs_all]
+            w_lut = np.array([0.0, 0.55, 2.2, 2.2, 3.0, 1.25], dtype=np.float64)
+            g_lut = np.array([0.0, 0.74, 0.98, 0.98, 1.18, 0.78], dtype=np.float32)
+            cand_w = w_lut[kinds]
             cand_w = cand_w / cand_w.sum()
             pick = rng.choice(len(xs_all), size=n_echo, p=cand_w)
             px = xs_all[pick].astype(np.float32) + rng.uniform(-0.8, 0.8, n_echo).astype(np.float32)
@@ -304,12 +310,12 @@ class TemplateIntro:
             pos[:n_echo, 1] = (H0 * 0.5 - py) / k
             pos[:n_echo, 2] = rng.normal(0.0, 0.015, n_echo).astype(np.float32)
             base = arr[ys_all[pick], xs_all[pick]]
-            col[:n_echo] = np.clip(base * 1.22 + 0.04, 0.0, 1.0)
-            wk = wmap[ys_all[pick], xs_all[pick]]
-            g_arr = np.full(n_echo, 0.74, dtype=np.float32)
-            for kind in ("image", "svg", "title"):
-                g_arr = np.where(wk >= kind_w[kind] - 1e-4, kind_gain[kind], g_arr)
-            gain[:n_echo] = g_arr
+            c_arr = np.clip(base * 1.22 + 0.04, 0.0, 1.0)
+            pk = kinds[pick]
+            border_col = self._c("secondary") * 0.62
+            c_arr = np.where((pk == 5)[:, None], border_col[None, :], c_arr)
+            col[:n_echo] = c_arr.astype(np.float32)
+            gain[:n_echo] = g_lut[pk]
         else:
             pos[:n_echo] = np.stack(
                 [rng.normal(0.0, 5.0, n_echo), rng.normal(0.0, 2.8, n_echo), rng.uniform(-4.0, 2.0, n_echo)], axis=1
