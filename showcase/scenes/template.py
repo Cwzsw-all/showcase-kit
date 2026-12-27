@@ -4,7 +4,12 @@
 """
 from __future__ import annotations
 
+import json
+import math
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 
 from ..camera import CameraPath
 from ..glyphs import sample_logo_cloud
@@ -30,6 +35,7 @@ class TemplateIntro:
         self.acts = deck["acts"]
         self.total = float(deck["duration"])
         self.TRANS = float(deck.get("transition_sec", 2.0))
+        self.fade_out = bool(deck.get("fade_out", True))
         style_name = deck.get("transition_style", "morph_flow")
         if style_name not in STYLES:
             raise ValueError(f"未知转场风格：{style_name}（可选：{', '.join(STYLES)}）")
@@ -244,6 +250,87 @@ class TemplateIntro:
 
         return Cloud(pos, col, gain=float(act.get("gain", 0.95)), anim=anim, seed=seed + 400)
 
+    def _make_echo(self, act: dict, idx: int) -> Cloud:
+        """把目标页截图里的标题/图片/卡片区域采样成彩色粒子，落位后与真实页面像素对齐。"""
+        seed = int(act.get("seed", 41 + idx * 97))
+        rng = np.random.default_rng(seed)
+        cfg = act["echo"]
+        img_path = Path(cfg["image"])
+        if not img_path.is_absolute():
+            img_path = Path(__file__).resolve().parent.parent.parent / img_path
+        rects_path = Path(cfg["rects"])
+        if not rects_path.is_absolute():
+            rects_path = Path(__file__).resolve().parent.parent.parent / rects_path
+        arr = np.asarray(Image.open(img_path).convert("RGB"), dtype=np.float32) / 255.0
+        H0, W0 = arr.shape[:2]
+        rects = json.loads(rects_path.read_text(encoding="utf-8")).get("rects", [])
+        lum = arr.max(axis=2) * 0.9 + arr.mean(axis=2) * 0.1
+        mask = np.zeros((H0, W0), dtype=bool)
+        wmap = np.zeros((H0, W0), dtype=np.float32)
+        kind_w = {"title": 3.0, "image": 2.2, "svg": 2.2, "card": 0.55}
+        kind_gain = {"title": 1.18, "image": 0.98, "svg": 0.98, "card": 0.74}
+        thr = float(cfg.get("threshold", 0.30))
+        for r in rects:
+            x0 = max(0, int(r["x"]))
+            y0 = max(0, int(r["y"]))
+            x1 = min(W0, int(r["x"] + r["w"]))
+            y1 = min(H0, int(r["y"] + r["h"]))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            kind = r.get("kind", "card")
+            m = lum[y0:y1, x0:x1] > thr
+            if not m.any():
+                continue
+            mask[y0:y1, x0:x1] |= m
+            sub = wmap[y0:y1, x0:x1]
+            np.maximum(sub, np.where(m, kind_w.get(kind, 0.6), 0.0).astype(np.float32), out=sub)
+
+        n_echo = int(self.N * 0.82)
+        n_dust = self.N - n_echo
+        pos = np.zeros((self.N, 3), dtype=np.float32)
+        col = np.zeros((self.N, 3), dtype=np.float32)
+        gain = np.full(self.N, 0.32, dtype=np.float32)
+
+        ys_all, xs_all = np.nonzero(mask)
+        if len(xs_all) > 0:
+            cand_w = wmap[ys_all, xs_all].astype(np.float64)
+            cand_w = cand_w / cand_w.sum()
+            pick = rng.choice(len(xs_all), size=n_echo, p=cand_w)
+            px = xs_all[pick].astype(np.float32) + rng.uniform(-0.8, 0.8, n_echo).astype(np.float32)
+            py = ys_all[pick].astype(np.float32) + rng.uniform(-0.8, 0.8, n_echo).astype(np.float32)
+            # 目标相机 (0,0,10) fov 42 在 z=0 平面上的像素→世界映射
+            k = (H0 * 0.5) / math.tan(math.radians(42.0) * 0.5) / 10.0
+            pos[:n_echo, 0] = (px - W0 * 0.5) / k
+            pos[:n_echo, 1] = (H0 * 0.5 - py) / k
+            pos[:n_echo, 2] = rng.normal(0.0, 0.015, n_echo).astype(np.float32)
+            base = arr[ys_all[pick], xs_all[pick]]
+            col[:n_echo] = np.clip(base * 1.22 + 0.04, 0.0, 1.0)
+            wk = wmap[ys_all[pick], xs_all[pick]]
+            g_arr = np.full(n_echo, 0.74, dtype=np.float32)
+            for kind in ("image", "svg", "title"):
+                g_arr = np.where(wk >= kind_w[kind] - 1e-4, kind_gain[kind], g_arr)
+            gain[:n_echo] = g_arr
+        else:
+            pos[:n_echo] = np.stack(
+                [rng.normal(0.0, 5.0, n_echo), rng.normal(0.0, 2.8, n_echo), rng.uniform(-4.0, 2.0, n_echo)], axis=1
+            ).astype(np.float32)
+            col[:n_echo] = self._c("white") * 0.6
+
+        if n_dust > 0:
+            pos[n_echo:] = np.stack(
+                [rng.normal(0.0, 5.5, n_dust), rng.normal(0.0, 3.1, n_dust), rng.uniform(-5.0, 2.0, n_dust)], axis=1
+            ).astype(np.float32)
+            col[n_echo:] = self._c("muted")[None, :] * 0.45
+
+        base_pos = pos.copy()
+
+        def anim(t: float) -> np.ndarray:
+            p = base_pos.copy()
+            p[:n_echo, 2] += 0.012 * np.sin(base_pos[:n_echo, 0] * 1.3 + t * 1.8)
+            return p
+
+        return Cloud(pos, col, gain=gain, anim=anim, seed=seed + 500)
+
     def _build_cloud(self, act: dict, idx: int) -> Cloud:
         t = act.get("type")
         if t == "terminal":
@@ -254,6 +341,8 @@ class TemplateIntro:
             return self._make_graph(act, idx)
         if t == "metrics":
             return self._make_metrics(act, idx)
+        if t == "echo":
+            return self._make_echo(act, idx)
         if t == "outro":
             return self._make_star(self.N, float(act.get("spread", 1.15)), float(act.get("gain", 0.30)), int(act.get("seed", 31 + idx * 13)))
         raise ValueError(f"未知场景类型：{t}")
@@ -389,7 +478,7 @@ class TemplateIntro:
 
         mid_col = (A.col + colB) * 0.5 * 1.02
         col = np.where(first, A.col * (1.0 - e1) + mid_col * e1, mid_col * (1.0 - e2) + colB * e2).astype(np.float32)
-        g_mid = max(A.gain, B.gain) * 0.86
+        g_mid = np.maximum(A.gain, B.gain) * 0.86
         g1 = A.gain + (g_mid - A.gain) * e1[:, 0]
         g2 = g_mid + (B.gain - g_mid) * e2[:, 0]
         gain = np.where(first[:, 0], g1, g2).astype(np.float32)
@@ -400,7 +489,8 @@ class TemplateIntro:
     def _state(self, t: float):
         A, B, s = self._pick(t)
         if B is None:
-            return A.animate(t), A.col, np.full(self.N, A.gain, dtype=np.float32), np.zeros(self.N, dtype=np.float32)
+            g = A.gain if np.ndim(A.gain) > 0 else np.full(self.N, A.gain, dtype=np.float32)
+            return A.animate(t), A.col, g, np.zeros(self.N, dtype=np.float32)
         return self._morph(A, B, t, s)
 
     # ---------- 声明式叠加层 ----------
@@ -547,5 +637,7 @@ class TemplateIntro:
         canvas += r.bloom(glow)
         self._overlay(canvas, t, cam)
 
-        fade = ramp(t, 0.0, 0.55) * (1.0 - ramp(t, self.total - 0.65, self.total - 0.05))
+        fade = ramp(t, 0.0, 0.55)
+        if self.fade_out:
+            fade *= 1.0 - ramp(t, self.total - 0.65, self.total - 0.05)
         return r.finish(canvas, idx, exposure=1.24 * fade)

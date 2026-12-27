@@ -18,7 +18,7 @@ class Cloud:
         rng = np.random.default_rng(seed)
         self.pos = np.asarray(pos, dtype=np.float32)
         self.col = np.asarray(col, dtype=np.float32)
-        self.gain = float(gain)
+        self.gain = np.asarray(gain, dtype=np.float32) if np.ndim(gain) > 0 else float(gain)
         self.delay = rng.random(n).astype(np.float32)
         self.theta = rng.uniform(0.0, 2.0 * np.pi, n).astype(np.float32)
         self.radius = rng.uniform(0.25, 1.4, n).astype(np.float32)
