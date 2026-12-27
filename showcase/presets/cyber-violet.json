@@ -1,0 +1,22 @@
+{
+  "name": "cyber-violet",
+  "description": "赛博紫青：深紫黑底 + 紫罗兰/青/粉点缀",
+  "palette": {
+    "bg": "#070512",
+    "deep": "#1B1238",
+    "primary": "#C084FC",
+    "secondary": "#22D3EE",
+    "accent": "#F472B6",
+    "white": "#F5F3FF",
+    "muted": "#A79BC8"
+  },
+  "fonts": {
+    "cjk_bold": "msyhbd.ttc",
+    "cjk": "msyh.ttc",
+    "mono": "consola.ttf",
+    "mono_bold": "consolab.ttf"
+  },
+  "transition_style": "orbit",
+  "transition_sec": 2.0,
+  "particles": 18000
+}

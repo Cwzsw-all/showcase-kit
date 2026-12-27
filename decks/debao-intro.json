@@ -1,0 +1,63 @@
+{
+  "id": "debao-intro",
+  "title": "de宝 · 本地 AI 工作台",
+  "subtitle": "15 秒演讲片头",
+  "duration": 15.0,
+  "fps": 30,
+  "resolution": [1920, 1080],
+  "preview_resolution": [960, 540],
+  "poster_time": 3.9,
+  "seed": 20261227,
+  "particles": 18000,
+  "palette": {
+    "bg": "#04070D",
+    "deep": "#0E1A2B",
+    "amber": "#FFB454",
+    "mint": "#5EEAD4",
+    "cyan": "#38BDF8",
+    "white": "#F8FAFC",
+    "muted": "#8FA3BF"
+  },
+  "fonts": {
+    "cjk_bold": "C:/Windows/Fonts/msyhbd.ttc",
+    "cjk": "C:/Windows/Fonts/msyh.ttc",
+    "mono": "C:/Windows/Fonts/consola.ttf",
+    "mono_bold": "C:/Windows/Fonts/consolab.ttf"
+  },
+  "acts": [
+    { "id": "terminal", "start": 0.0, "end": 2.5, "index": "01 / INIT" },
+    { "id": "logo", "start": 2.5, "end": 5.3, "index": "02 / IDENTITY" },
+    { "id": "arch", "start": 5.3, "end": 9.1, "index": "03 / ARCHITECTURE" },
+    { "id": "outcome", "start": 9.1, "end": 12.3, "index": "04 / OUTCOME" },
+    { "id": "outro", "start": 12.3, "end": 15.0, "index": "05 / END" }
+  ],
+  "captions": {
+    "brand_tag": "DEBAO / SHOWCASE",
+    "terminal": ["$ debao init", "加载本地 AI 工作台...", "[ok] gateway ready · multi-agent standby"],
+    "logo_title": "本地 AI 工作台",
+    "logo_sub": "LOCAL-FIRST AI WORKBENCH",
+    "arch_title": "一个入口，连接网关、QQ 与多代理",
+    "arch_sub": "免费渠道守卫 · 并发限流 · 网页检索",
+    "outcome_tagline": "从一句需求，到可验收的交付",
+    "outcome_metrics": ["多代理关卡调度", "免费网关守卫", "本地优先 · 数据不出机"],
+    "outcome_url": "github.com/Cwzsw-all/debao-ai-workbench",
+    "outcome_footer": "DEBAO · AI WORKBENCH"
+  },
+  "nodes": [
+    { "id": "gateway", "label": "网关", "pos": [0.0, 0.1, 0.0], "color": "amber" },
+    { "id": "panel", "label": "面板", "pos": [-2.65, 0.95, 0.35], "color": "mint" },
+    { "id": "qq", "label": "QQ 桥接", "pos": [2.65, 0.95, 0.35], "color": "cyan" },
+    { "id": "orchestrator", "label": "多代理调度", "pos": [-2.65, -0.95, -0.25], "color": "amber" },
+    { "id": "research", "label": "网页检索", "pos": [2.65, -0.95, -0.25], "color": "mint" },
+    { "id": "knowledge", "label": "本地知识", "pos": [0.0, -1.85, 0.25], "color": "cyan" }
+  ],
+  "edges": [
+    ["gateway", "panel"],
+    ["gateway", "qq"],
+    ["gateway", "orchestrator"],
+    ["gateway", "research"],
+    ["gateway", "knowledge"],
+    ["panel", "orchestrator"],
+    ["orchestrator", "research"]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "matrix-green",
+  "description": "终端矩阵：墨绿黑底 + 荧光绿/青柠/青点缀",
+  "palette": {
+    "bg": "#020A06",
+    "deep": "#062416",
+    "primary": "#4ADE80",
+    "secondary": "#A3E635",
+    "accent": "#22D3EE",
+    "white": "#ECFFF5",
+    "muted": "#7FB79A"
+  },
+  "fonts": {
+    "cjk_bold": "msyhbd.ttc",
+    "cjk": "msyh.ttc",
+    "mono": "consola.ttf",
+    "mono_bold": "consolab.ttf"
+  },
+  "transition_style": "dissolve",
+  "transition_sec": 2.0,
+  "particles": 18000
+}

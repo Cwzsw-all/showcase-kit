@@ -1,0 +1,22 @@
+{
+  "name": "neon-blue",
+  "description": "深空霓虹：深蓝黑底 + 暖橙/天蓝/紫罗兰点缀（星盒 同款）",
+  "palette": {
+    "bg": "#030814",
+    "deep": "#0B1E3F",
+    "primary": "#FFA94D",
+    "secondary": "#38BDF8",
+    "accent": "#8B5CF6",
+    "white": "#F2F7FF",
+    "muted": "#8AA2C8"
+  },
+  "fonts": {
+    "cjk_bold": "msyhbd.ttc",
+    "cjk": "msyh.ttc",
+    "mono": "consola.ttf",
+    "mono_bold": "consolab.ttf"
+  },
+  "transition_style": "morph_flow",
+  "transition_sec": 2.0,
+  "particles": 18000
+}

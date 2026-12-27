@@ -1,0 +1,22 @@
+{
+  "name": "ember-red",
+  "description": "赤焰发布：暗红黑底 + 珊瑚橙/暖金/玫红点缀",
+  "palette": {
+    "bg": "#0C0505",
+    "deep": "#2A0E0E",
+    "primary": "#FF6B4A",
+    "secondary": "#FFD166",
+    "accent": "#FF3D7F",
+    "white": "#FFF5F2",
+    "muted": "#C29A94"
+  },
+  "fonts": {
+    "cjk_bold": "msyhbd.ttc",
+    "cjk": "msyh.ttc",
+    "mono": "consola.ttf",
+    "mono_bold": "consolab.ttf"
+  },
+  "transition_style": "scatter_wave",
+  "transition_sec": 2.0,
+  "particles": 18000
+}

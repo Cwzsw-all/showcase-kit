@@ -1,0 +1,415 @@
+{
+  "id": "starship-graybox",
+  "title": "太空射击原型",
+  "engine": "template",
+  "preset": "neon-blue",
+  "duration": 15.0,
+  "fps": 30,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "preview_resolution": [
+    960,
+    540
+  ],
+  "poster_time": 3.9,
+  "seed": 20261228,
+  "particles": 18000,
+  "captions": {
+    "brand_tag": "STARSHIP GRAYBOX / SHOWCASE"
+  },
+  "acts": [
+    {
+      "id": "terminal",
+      "type": "terminal",
+      "start": 0.0,
+      "end": 2.5,
+      "index": "01 / INIT",
+      "index_t": [
+        0.12,
+        0.5,
+        1.58,
+        1.98
+      ],
+      "overlays": [
+        {
+          "kind": "terminal",
+          "x": 0.5,
+          "y": 0.455,
+          "left_shift": 400,
+          "lines": [
+            {
+              "text": "$ starship-graybox init",
+              "font": "mono_bold",
+              "size": 42,
+              "color": "secondary",
+              "glow": 8,
+              "reveal": "typing",
+              "typing": {
+                "start": 0.32,
+                "dur": 0.75,
+                "cursor_until": 1.45
+              },
+              "t": [
+                0.12,
+                0.5,
+                1.58,
+                1.98
+              ]
+            },
+            {
+              "text": "初始化太空射击原型...",
+              "font": "cjk",
+              "size": 34,
+              "color": "white",
+              "glow": 8,
+              "dy": 86,
+              "t": [
+                0.95,
+                1.3,
+                1.58,
+                1.98
+              ]
+            },
+            {
+              "text": "[ok] ready · local demo",
+              "font": "mono",
+              "size": 26,
+              "color": "secondary",
+              "glow": 6,
+              "dy": 152,
+              "t": [
+                1.3,
+                1.62,
+                1.58,
+                1.98
+              ]
+            },
+            {
+              "text": "v1.0 · showcase",
+              "font": "mono",
+              "size": 20,
+              "color": "muted",
+              "glow": 4,
+              "dy": 200,
+              "opacity": 0.7,
+              "tracking": 1.0,
+              "t": [
+                1.5,
+                1.8,
+                1.58,
+                1.98
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logo",
+      "type": "logo",
+      "start": 2.5,
+      "end": 5.3,
+      "index": "02 / IDENTITY",
+      "index_t": [
+        2.8,
+        3.15,
+        4.2,
+        4.55
+      ],
+      "logo": {
+        "text": "星盒"
+      },
+      "overlays": [
+        {
+          "kind": "text",
+          "text": "太空射击原型",
+          "font": "cjk_bold",
+          "size": 46,
+          "color": "white",
+          "x": 0.5,
+          "y": 0.7,
+          "anchor": "ct",
+          "tracking": 6,
+          "glow": 12,
+          "t": [
+            3.15,
+            3.6,
+            4.15,
+            4.55
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "STARSHIP GRAYBOX · UNITY PROTOTYPE",
+          "font": "mono",
+          "size": 22,
+          "color": "muted",
+          "x": 0.5,
+          "y": 0.8,
+          "anchor": "ct",
+          "tracking": 3.2,
+          "glow": 6,
+          "t": [
+            3.3,
+            3.75,
+            4.1,
+            4.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "graph",
+      "start": 5.3,
+      "end": 9.1,
+      "index": "03 / ARCHITECTURE",
+      "index_t": [
+        5.55,
+        5.9,
+        7.9,
+        8.3
+      ],
+      "nodes": [
+        {
+          "id": "n0",
+          "label": "玩家控制",
+          "pos": [
+            0,
+            0.1,
+            0
+          ],
+          "color": "primary"
+        },
+        {
+          "id": "n1",
+          "label": "武器系统",
+          "pos": [
+            -2.65,
+            0.95,
+            0.35
+          ],
+          "color": "secondary"
+        },
+        {
+          "id": "n2",
+          "label": "敌机 AI",
+          "pos": [
+            2.65,
+            0.95,
+            0.35
+          ],
+          "color": "accent"
+        },
+        {
+          "id": "n3",
+          "label": "波次生成",
+          "pos": [
+            -2.65,
+            -0.95,
+            -0.25
+          ],
+          "color": "primary"
+        },
+        {
+          "id": "n4",
+          "label": "护盾与生命",
+          "pos": [
+            2.65,
+            -0.95,
+            -0.25
+          ],
+          "color": "secondary"
+        },
+        {
+          "id": "n5",
+          "label": "HUD 与结算",
+          "pos": [
+            0,
+            -1.85,
+            0.25
+          ],
+          "color": "accent"
+        }
+      ],
+      "edges": [
+        [
+          "n0",
+          "n1"
+        ],
+        [
+          "n0",
+          "n2"
+        ],
+        [
+          "n0",
+          "n3"
+        ],
+        [
+          "n0",
+          "n4"
+        ],
+        [
+          "n0",
+          "n5"
+        ],
+        [
+          "n1",
+          "n3"
+        ],
+        [
+          "n2",
+          "n4"
+        ]
+      ],
+      "overlays": [
+        {
+          "kind": "text",
+          "text": "6 个模块协同运转",
+          "font": "cjk_bold",
+          "size": 46,
+          "color": "white",
+          "x": 0.5,
+          "y": 0.865,
+          "anchor": "ct",
+          "glow": 12,
+          "t": [
+            5.85,
+            6.3,
+            7.85,
+            8.25
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "模块化 · 可扩展 · 可复现",
+          "font": "cjk",
+          "size": 26,
+          "color": "muted",
+          "x": 0.5,
+          "y": 0.925,
+          "anchor": "ct",
+          "glow": 6,
+          "t": [
+            6.05,
+            6.5,
+            7.8,
+            8.2
+          ]
+        },
+        {
+          "kind": "node_labels",
+          "size": 30,
+          "glow": 8,
+          "backdrop": 0.62,
+          "offset": 62,
+          "dy": -16,
+          "top_offset": 92,
+          "start": 5.9,
+          "step": 0.08,
+          "dur": 0.35,
+          "fade": [
+            7.9,
+            8.25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outcome",
+      "type": "metrics",
+      "start": 9.1,
+      "end": 12.3,
+      "index": "04 / OUTCOME",
+      "index_t": [
+        9.35,
+        9.7,
+        11.4,
+        11.8
+      ],
+      "logo": {
+        "text": "星盒"
+      },
+      "overlays": [
+        {
+          "kind": "text",
+          "text": "从灰盒原型，到可玩的太空射击",
+          "font": "cjk_bold",
+          "size": 54,
+          "color": "white",
+          "x": 0.5,
+          "y": 0.575,
+          "anchor": "ct",
+          "glow": 14,
+          "t": [
+            9.65,
+            10.1,
+            11.2,
+            11.6
+          ]
+        },
+        {
+          "kind": "metrics_row",
+          "items": [
+            "110+ C# 脚本",
+            "2.4 万行代码",
+            "Unity 6 原型"
+          ],
+          "y": 0.665,
+          "size": 30,
+          "glow": 10,
+          "start": 9.8,
+          "step": 0.1,
+          "dur": 0.35,
+          "fade": [
+            11.15,
+            11.55
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "github.com/Cwzsw-all/starship-graybox",
+          "font": "mono_bold",
+          "size": 30,
+          "color": "secondary",
+          "x": 0.5,
+          "y": 0.775,
+          "anchor": "ct",
+          "glow": 12,
+          "t": [
+            10.0,
+            10.45,
+            11.2,
+            11.6
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "STARSHIP GRAYBOX · UNITY PROTOTYPE",
+          "font": "mono",
+          "size": 20,
+          "color": "muted",
+          "x": 0.5,
+          "y": 0.845,
+          "anchor": "ct",
+          "tracking": 3.0,
+          "glow": 6,
+          "t": [
+            10.15,
+            10.6,
+            11.25,
+            11.65
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "start": 12.3,
+      "end": 15.0
+    }
+  ]
+}
