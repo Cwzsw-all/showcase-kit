@@ -1,0 +1,22 @@
+{
+  "name": "defense-navy",
+  "description": "答辩深空：深蓝黑底 + 青/蓝/紫点缀（货架盘点系统结课答辩同款）",
+  "palette": {
+    "bg": "#080B16",
+    "deep": "#0D1224",
+    "primary": "#3EE0CF",
+    "secondary": "#6AA8FF",
+    "accent": "#A78BFA",
+    "white": "#EEF2FF",
+    "muted": "#9AA7C7"
+  },
+  "fonts": {
+    "cjk_bold": "msyhbd.ttc",
+    "cjk": "msyh.ttc",
+    "mono": "consola.ttf",
+    "mono_bold": "consolab.ttf"
+  },
+  "transition_style": "morph_flow",
+  "transition_sec": 1.5,
+  "particles": 16000
+}

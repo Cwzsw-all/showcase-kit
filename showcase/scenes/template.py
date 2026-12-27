@@ -504,7 +504,7 @@ class TemplateIntro:
                 continue
             if a.get("index"):
                 it = a.get("index_t", [a["start"] + 0.25, a["start"] + 0.6, a["end"] - 0.9, a["end"] - 0.5])
-                self._txt(canvas, a["index"], "mono", 20, "muted", W * 0.06, H * 0.075, 0.55 * window(t, *it), anchor="lt", tracking=2.5, glow=6)
+                self._txt(canvas, a["index"], a.get("index_font", "mono"), a.get("index_size", 20), "muted", W * 0.06, H * 0.075, 0.55 * window(t, *it), anchor="lt", tracking=2.5, glow=6)
             for ov in a.get("overlays", []):
                 self._overlay_item(canvas, t, cam, a, ov)
 
