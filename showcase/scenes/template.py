@@ -269,6 +269,9 @@ class TemplateIntro:
         kindmap = np.zeros((H0, W0), dtype=np.uint8)
         kind_code = {"card": 1, "image": 2, "svg": 3, "title": 4}
         thr = float(cfg.get("threshold", 0.30))
+        mode = cfg.get("mode", "bright")
+        lift = float(cfg.get("lift", 0.0))
+        bg = np.median(arr.reshape(-1, 3), axis=0).astype(np.float32)
         for r in rects:
             x0 = max(0, int(r["x"]))
             y0 = max(0, int(r["y"]))
@@ -279,9 +282,13 @@ class TemplateIntro:
             kind = r.get("kind", "card")
             km = kind_code.get(kind, 1)
             region = kindmap[y0:y1, x0:x1]
-            m = lum[y0:y1, x0:x1] > thr
+            if mode == "difference":
+                diff = np.abs(arr[y0:y1, x0:x1] - bg[None, None, :]).max(axis=2)
+                m = diff > thr
+            else:
+                m = lum[y0:y1, x0:x1] > thr
             region[m & (region < km)] = km
-            if kind in ("image", "svg") and (x1 - x0) > 8 and (y1 - y0) > 8:
+            if kind in ("image", "svg") and r.get("frame", True) and (x1 - x0) > 8 and (y1 - y0) > 8:
                 bw = 2
                 kindmap[y0:y0 + bw, x0:x1] = 5
                 kindmap[y1 - bw:y1, x0:x1] = 5
@@ -310,7 +317,11 @@ class TemplateIntro:
             pos[:n_echo, 1] = (H0 * 0.5 - py) / k
             pos[:n_echo, 2] = rng.normal(0.0, 0.015, n_echo).astype(np.float32)
             base = arr[ys_all[pick], xs_all[pick]]
-            c_arr = np.clip(base * 1.22 + 0.04, 0.0, 1.0)
+            if lift > 0.0:
+                base = np.power(np.clip(base, 0.0, 1.0), lift)
+                c_arr = np.clip(base * 1.18 + 0.03, 0.0, 1.0)
+            else:
+                c_arr = np.clip(base * 1.22 + 0.04, 0.0, 1.0)
             pk = kinds[pick]
             border_col = self._c("secondary") * 0.62
             c_arr = np.where((pk == 5)[:, None], border_col[None, :], c_arr)

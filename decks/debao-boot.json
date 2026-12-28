@@ -1,0 +1,79 @@
+{
+  "id": "debao-boot",
+  "title": "de宝 面板开机动画：粒子落位到首页轮廓",
+  "engine": "template",
+  "preset": "geek-amber",
+  "duration": 9.6,
+  "fps": 30,
+  "resolution": [1920, 1080],
+  "preview_resolution": [960, 540],
+  "poster_time": 3.4,
+  "seed": 20261227,
+  "particles": 16000,
+  "transition_style": "morph_flow",
+  "transition_sec": 1.4,
+  "fade_out": false,
+  "camera": [
+    [0.0, [0.0, 0.15, 12.8], [0.0, 0.0, 0.0], 42.0],
+    [2.0, [0.0, 0.10, 10.8], [0.0, 0.0, 0.0], 42.0],
+    [4.6, [0.0, 0.00, 10.0], [0.0, 0.0, 0.0], 42.0],
+    [9.6, [0.0, 0.00, 10.0], [0.0, 0.0, 0.0], 42.0]
+  ],
+  "acts": [
+    {
+      "id": "in",
+      "type": "terminal",
+      "start": 0.0,
+      "end": 2.0,
+      "gain": 0.30,
+      "overlays": [
+        {
+          "kind": "terminal",
+          "x": 0.5,
+          "left_shift": 400,
+          "y": 0.455,
+          "lines": [
+            {"text": "$ debao init", "font": "mono_bold", "size": 42, "color": "secondary", "reveal": "typing",
+             "typing": {"start": 0.15, "dur": 0.7, "cursor_until": 1.25}, "t": [0.1, 0.2, 1.0, 1.25]},
+            {"text": "加载本地 AI 工作台...", "font": "cjk", "size": 36, "color": "white", "dy": 64, "t": [0.65, 0.85, 1.0, 1.25]},
+            {"text": "[ok] gateway ready · multi-agent standby", "font": "mono_bold", "size": 28, "color": "secondary", "dy": 118, "t": [0.85, 1.0, 1.0, 1.25]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "logo",
+      "type": "logo",
+      "start": 2.0,
+      "end": 5.2,
+      "index": "DEBAO / BOOT",
+      "index_font": "cjk",
+      "index_size": 22,
+      "index_t": [2.4, 2.7, 4.2, 4.5],
+      "logo": {"text": "de宝", "font": "cjk_bold"},
+      "world_width": 7.4,
+      "shift_y": 0.10,
+      "color_from": "primary",
+      "color_to": "secondary",
+      "overlays": [
+        {"kind": "text", "text": "本地 AI 工作台", "font": "cjk", "size": 46, "color": "white",
+         "x": 0.5, "y": 0.64, "anchor": "ct", "glow": 10, "t": [2.55, 3.0, 4.15, 4.45]},
+        {"kind": "text", "text": "LOCAL-FIRST AI WORKBENCH", "font": "mono", "size": 22, "color": "muted",
+         "x": 0.5, "y": 0.705, "anchor": "ct", "tracking": 3.0, "glow": 8, "t": [2.75, 3.2, 4.1, 4.45]}
+      ]
+    },
+    {
+      "id": "land",
+      "type": "echo",
+      "start": 5.2,
+      "end": 9.6,
+      "echo": {
+        "image": "assets/debao-boot-echo/panel.png",
+        "rects": "assets/debao-boot-echo/panel.json",
+        "mode": "difference",
+        "threshold": 0.10,
+        "lift": 0.65
+      }
+    }
+  ]
+}
