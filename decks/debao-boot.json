@@ -1,79 +1,72 @@
 {
   "id": "debao-boot",
-  "title": "de宝 面板开机动画：粒子落位到首页轮廓",
-  "engine": "template",
-  "preset": "geek-amber",
-  "duration": 9.6,
+  "title": "de宝 开机动画：原片头 + 粒子落位首页轮廓",
+  "engine": "debao-legacy",
+  "duration": 17.6,
   "fps": 30,
   "resolution": [1920, 1080],
   "preview_resolution": [960, 540],
-  "poster_time": 3.4,
+  "poster_time": 3.9,
   "seed": 20261227,
-  "particles": 16000,
-  "transition_style": "morph_flow",
-  "transition_sec": 1.4,
+  "particles": 18000,
   "fade_out": false,
-  "camera": [
-    [0.0, [0.0, 0.15, 12.8], [0.0, 0.0, 0.0], 42.0],
-    [2.0, [0.0, 0.10, 10.8], [0.0, 0.0, 0.0], 42.0],
-    [4.6, [0.0, 0.00, 10.0], [0.0, 0.0, 0.0], 42.0],
-    [9.6, [0.0, 0.00, 10.0], [0.0, 0.0, 0.0], 42.0]
-  ],
+  "echo_start": 14.0,
+  "echo": {
+    "image": "assets/debao-boot-echo/panel.png",
+    "rects": "assets/debao-boot-echo/panel.json",
+    "mode": "difference",
+    "threshold": 0.10,
+    "lift": 0.65
+  },
+  "palette": {
+    "bg": "#04070D",
+    "deep": "#0E1A2B",
+    "amber": "#FFB454",
+    "mint": "#5EEAD4",
+    "cyan": "#38BDF8",
+    "white": "#F8FAFC",
+    "muted": "#8FA3BF"
+  },
+  "fonts": {
+    "cjk_bold": "C:/Windows/Fonts/msyhbd.ttc",
+    "cjk": "C:/Windows/Fonts/msyh.ttc",
+    "mono": "C:/Windows/Fonts/consola.ttf",
+    "mono_bold": "C:/Windows/Fonts/consolab.ttf"
+  },
   "acts": [
-    {
-      "id": "in",
-      "type": "terminal",
-      "start": 0.0,
-      "end": 2.0,
-      "gain": 0.30,
-      "overlays": [
-        {
-          "kind": "terminal",
-          "x": 0.5,
-          "left_shift": 400,
-          "y": 0.455,
-          "lines": [
-            {"text": "$ debao init", "font": "mono_bold", "size": 42, "color": "secondary", "reveal": "typing",
-             "typing": {"start": 0.15, "dur": 0.7, "cursor_until": 1.25}, "t": [0.1, 0.2, 1.0, 1.25]},
-            {"text": "加载本地 AI 工作台...", "font": "cjk", "size": 36, "color": "white", "dy": 64, "t": [0.65, 0.85, 1.0, 1.25]},
-            {"text": "[ok] gateway ready · multi-agent standby", "font": "mono_bold", "size": 28, "color": "secondary", "dy": 118, "t": [0.85, 1.0, 1.0, 1.25]}
-          ]
-        }
-      ]
-    },
-    {
-      "id": "logo",
-      "type": "logo",
-      "start": 2.0,
-      "end": 5.2,
-      "index": "DEBAO / BOOT",
-      "index_font": "cjk",
-      "index_size": 22,
-      "index_t": [2.4, 2.7, 4.2, 4.5],
-      "logo": {"text": "de宝", "font": "cjk_bold"},
-      "world_width": 7.4,
-      "shift_y": 0.10,
-      "color_from": "primary",
-      "color_to": "secondary",
-      "overlays": [
-        {"kind": "text", "text": "本地 AI 工作台", "font": "cjk", "size": 46, "color": "white",
-         "x": 0.5, "y": 0.64, "anchor": "ct", "glow": 10, "t": [2.55, 3.0, 4.15, 4.45]},
-        {"kind": "text", "text": "LOCAL-FIRST AI WORKBENCH", "font": "mono", "size": 22, "color": "muted",
-         "x": 0.5, "y": 0.705, "anchor": "ct", "tracking": 3.0, "glow": 8, "t": [2.75, 3.2, 4.1, 4.45]}
-      ]
-    },
-    {
-      "id": "land",
-      "type": "echo",
-      "start": 5.2,
-      "end": 9.6,
-      "echo": {
-        "image": "assets/debao-boot-echo/panel.png",
-        "rects": "assets/debao-boot-echo/panel.json",
-        "mode": "difference",
-        "threshold": 0.10,
-        "lift": 0.65
-      }
-    }
+    { "id": "terminal", "start": 0.0, "end": 2.5, "index": "01 / INIT" },
+    { "id": "logo", "start": 2.5, "end": 5.3, "index": "02 / IDENTITY" },
+    { "id": "arch", "start": 5.3, "end": 9.1, "index": "03 / ARCHITECTURE" },
+    { "id": "outcome", "start": 9.1, "end": 12.3, "index": "04 / OUTCOME" },
+    { "id": "outro", "start": 12.3, "end": 14.0, "index": "05 / END" }
+  ],
+  "captions": {
+    "brand_tag": "DEBAO / SHOWCASE",
+    "terminal": ["$ debao init", "加载本地 AI 工作台...", "[ok] gateway ready · multi-agent standby"],
+    "logo_title": "本地 AI 工作台",
+    "logo_sub": "LOCAL-FIRST AI WORKBENCH",
+    "arch_title": "一个入口，连接网关、QQ 与多代理",
+    "arch_sub": "免费渠道守卫 · 并发限流 · 网页检索",
+    "outcome_tagline": "从一句需求，到可验收的交付",
+    "outcome_metrics": ["多代理关卡调度", "免费网关守卫", "本地优先 · 数据不出机"],
+    "outcome_url": "github.com/Cwzsw-all/debao-ai-workbench",
+    "outcome_footer": "DEBAO · AI WORKBENCH"
+  },
+  "nodes": [
+    { "id": "gateway", "label": "网关", "pos": [0.0, 0.1, 0.0], "color": "amber" },
+    { "id": "panel", "label": "面板", "pos": [-2.65, 0.95, 0.35], "color": "mint" },
+    { "id": "qq", "label": "QQ 桥接", "pos": [2.65, 0.95, 0.35], "color": "cyan" },
+    { "id": "orchestrator", "label": "多代理调度", "pos": [-2.65, -0.95, -0.25], "color": "amber" },
+    { "id": "research", "label": "网页检索", "pos": [2.65, -0.95, -0.25], "color": "mint" },
+    { "id": "knowledge", "label": "本地知识", "pos": [0.0, -1.85, 0.25], "color": "cyan" }
+  ],
+  "edges": [
+    ["gateway", "panel"],
+    ["gateway", "qq"],
+    ["gateway", "orchestrator"],
+    ["gateway", "research"],
+    ["gateway", "knowledge"],
+    ["panel", "orchestrator"],
+    ["orchestrator", "research"]
   ]
 }

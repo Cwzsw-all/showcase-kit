@@ -1,7 +1,12 @@
 """de宝 15 秒演讲片头：终端 → 粒子 Logo → 架构图 → 成果卡 → 星域收束。"""
 from __future__ import annotations
 
+import json
+import math
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 
 from ..camera import CameraPath
 from ..config import font_path
@@ -40,7 +45,11 @@ class DebaoIntro:
         self.r = Renderer(deck, W, H)
         self.pal = deck["palette"]
         self.N = int(deck.get("particles", 18000))
-        self.acts = deck["acts"]
+        self.acts = [dict(a) for a in deck["acts"]]
+        self.echo_cfg = deck.get("echo")
+        if self.echo_cfg:
+            self.acts.append({"id": "land", "type": "echo", "start": float(deck.get("echo_start", 14.0)), "end": float(deck["duration"])})
+        self.fade_out = bool(deck.get("fade_out", True))
         self.cap = deck["captions"]
         self.total = float(deck["duration"])
         # 粒子数随分辨率面积缩放：1080p 为基准，4K 自动提升到 4 倍以保持相同密度
@@ -237,13 +246,113 @@ class DebaoIntro:
         return Cloud(pos, col, gain=0.95, anim=anim, seed=seed + 400)
 
     def _build_clouds(self) -> dict:
-        return {
+        clouds = {
             "terminal": self._make_star(self.N, spread=1.0, gain=0.30, seed=1),
             "logo": self._make_logo(seed=7),
             "arch": self._make_arch(seed=11),
             "outcome": self._make_outcome(seed=23),
             "outro": self._make_star(self.N, spread=1.15, gain=0.30, seed=31),
         }
+        if self.echo_cfg:
+            clouds["land"] = self._make_echo(self.echo_cfg)
+        return clouds
+
+    def _make_echo(self, cfg: dict) -> Cloud:
+        """把目标界面截图的内容采样成彩色粒子，落位后与真实界面像素对齐。"""
+        seed = int(cfg.get("seed", 41))
+        rng = np.random.default_rng(seed)
+        root = Path(__file__).resolve().parent.parent.parent
+        img_path = Path(cfg["image"])
+        if not img_path.is_absolute():
+            img_path = root / img_path
+        rects_path = Path(cfg["rects"])
+        if not rects_path.is_absolute():
+            rects_path = root / rects_path
+        arr = np.asarray(Image.open(img_path).convert("RGB"), dtype=np.float32) / 255.0
+        H0, W0 = arr.shape[:2]
+        rects = json.loads(rects_path.read_text(encoding="utf-8")).get("rects", [])
+        lum = arr.max(axis=2) * 0.9 + arr.mean(axis=2) * 0.1
+        kindmap = np.zeros((H0, W0), dtype=np.uint8)
+        kind_code = {"card": 1, "image": 2, "svg": 3, "title": 4}
+        thr = float(cfg.get("threshold", 0.30))
+        mode = cfg.get("mode", "bright")
+        lift = float(cfg.get("lift", 0.0))
+        bg = np.median(arr.reshape(-1, 3), axis=0).astype(np.float32)
+        for r in rects:
+            x0 = max(0, int(r["x"]))
+            y0 = max(0, int(r["y"]))
+            x1 = min(W0, int(r["x"] + r["w"]))
+            y1 = min(H0, int(r["y"] + r["h"]))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            kind = r.get("kind", "card")
+            km = kind_code.get(kind, 1)
+            region = kindmap[y0:y1, x0:x1]
+            if mode == "difference":
+                diff = np.abs(arr[y0:y1, x0:x1] - bg[None, None, :]).max(axis=2)
+                m = diff > thr
+            else:
+                m = lum[y0:y1, x0:x1] > thr
+            region[m & (region < km)] = km
+            if kind in ("image", "svg") and r.get("frame", True) and (x1 - x0) > 8 and (y1 - y0) > 8:
+                bw = 2
+                kindmap[y0:y0 + bw, x0:x1] = 5
+                kindmap[y1 - bw:y1, x0:x1] = 5
+                kindmap[y0:y1, x0:x0 + bw] = 5
+                kindmap[y0:y1, x1 - bw:x1] = 5
+
+        n_echo = int(self.N * 0.82)
+        n_dust = self.N - n_echo
+        pos = np.zeros((self.N, 3), dtype=np.float32)
+        col = np.zeros((self.N, 3), dtype=np.float32)
+        gain = np.full(self.N, 0.32, dtype=np.float32)
+
+        ys_all, xs_all = np.nonzero(kindmap > 0)
+        if len(xs_all) > 0:
+            kinds = kindmap[ys_all, xs_all]
+            w_lut = np.array([0.0, 0.55, 2.2, 2.2, 3.0, 1.25], dtype=np.float64)
+            g_lut = np.array([0.0, 0.74, 0.98, 0.98, 1.18, 0.78], dtype=np.float32)
+            cand_w = w_lut[kinds]
+            cand_w = cand_w / cand_w.sum()
+            pick = rng.choice(len(xs_all), size=n_echo, p=cand_w)
+            px = xs_all[pick].astype(np.float32) + rng.uniform(-0.8, 0.8, n_echo).astype(np.float32)
+            py = ys_all[pick].astype(np.float32) + rng.uniform(-0.8, 0.8, n_echo).astype(np.float32)
+            # 目标相机 (0,0,10) fov 42 在 z=0 平面上的像素→世界映射
+            k = (H0 * 0.5) / math.tan(math.radians(42.0) * 0.5) / 10.0
+            pos[:n_echo, 0] = (px - W0 * 0.5) / k
+            pos[:n_echo, 1] = (H0 * 0.5 - py) / k
+            pos[:n_echo, 2] = rng.normal(0.0, 0.015, n_echo).astype(np.float32)
+            base = arr[ys_all[pick], xs_all[pick]]
+            if lift > 0.0:
+                base = np.power(np.clip(base, 0.0, 1.0), lift)
+                c_arr = np.clip(base * 1.18 + 0.03, 0.0, 1.0)
+            else:
+                c_arr = np.clip(base * 1.22 + 0.04, 0.0, 1.0)
+            pk = kinds[pick]
+            border_col = self.pal.get("secondary", self.pal["mint"]) * 0.62
+            c_arr = np.where((pk == 5)[:, None], border_col[None, :], c_arr)
+            col[:n_echo] = c_arr.astype(np.float32)
+            gain[:n_echo] = g_lut[pk]
+        else:
+            pos[:n_echo] = np.stack(
+                [rng.normal(0.0, 5.0, n_echo), rng.normal(0.0, 2.8, n_echo), rng.uniform(-4.0, 2.0, n_echo)], axis=1
+            ).astype(np.float32)
+            col[:n_echo] = self.pal["white"][None, :] * 0.6
+
+        if n_dust > 0:
+            pos[n_echo:] = np.stack(
+                [rng.normal(0.0, 5.5, n_dust), rng.normal(0.0, 3.1, n_dust), rng.uniform(-5.0, 2.0, n_dust)], axis=1
+            ).astype(np.float32)
+            col[n_echo:] = self.pal["muted"][None, :] * 0.45
+
+        base_pos = pos.copy()
+
+        def anim(t: float) -> np.ndarray:
+            p = base_pos.copy()
+            p[:n_echo, 2] += 0.012 * np.sin(base_pos[:n_echo, 0] * 1.3 + t * 1.8)
+            return p
+
+        return Cloud(pos, col, gain=gain, anim=anim, seed=seed + 500)
 
     def _build_stars(self):
         rng = np.random.default_rng(404)
@@ -264,14 +373,22 @@ class DebaoIntro:
         self.star_gain = 0.55
 
     def _build_camera(self):
-        self.cam_path = CameraPath([
+        keys = [
             (0.0, (0.0, 0.15, 12.8), (0.0, 0.0, 0.0), 42.0),
             (2.5, (0.0, 0.10, 10.8), (0.0, 0.0, 0.0), 42.0),
             (5.3, (0.10, 0.10, 9.6), (0.0, 0.0, 0.0), 42.0),
             (9.1, (1.35, 0.28, 10.4), (0.05, 0.0, 0.0), 42.0),
             (12.3, (0.0, 0.08, 9.8), (0.0, 0.0, 0.0), 42.0),
-            (15.0, (0.0, 0.0, 11.4), (0.0, 0.0, 0.0), 42.0),
-        ])
+        ]
+        if self.echo_cfg:
+            # 落位幕相机停在 (0,0,10)，与 echo 像素→世界映射一致
+            keys += [
+                (14.4, (0.0, 0.0, 10.0), (0.0, 0.0, 0.0), 42.0),
+                (self.total, (0.0, 0.0, 10.0), (0.0, 0.0, 0.0), 42.0),
+            ]
+        else:
+            keys.append((15.0, (0.0, 0.0, 11.4), (0.0, 0.0, 0.0), 42.0))
+        self.cam_path = CameraPath(keys)
 
     # ---------- 云团选择与形态过渡 ----------
     def _pick(self, t: float):
@@ -373,7 +490,7 @@ class DebaoIntro:
         # 颜色与亮度：A 色 → 混合中间色 → B 色
         mid_col = (A.col + colB) * 0.5 * 1.02
         col = np.where(first, A.col * (1.0 - e1) + mid_col * e1, mid_col * (1.0 - e2) + colB * e2).astype(np.float32)
-        g_mid = max(A.gain, B.gain) * 0.86
+        g_mid = np.maximum(A.gain, B.gain) * 0.86
         g1 = A.gain + (g_mid - A.gain) * e1[:, 0]
         g2 = g_mid + (B.gain - g_mid) * e2[:, 0]
         gain = np.where(first[:, 0], g1, g2).astype(np.float32)
@@ -384,7 +501,8 @@ class DebaoIntro:
     def _state(self, t: float):
         A, B, s = self._pick(t)
         if B is None:
-            return A.animate(t), A.col, np.full(self.N, A.gain, dtype=np.float32), np.zeros(self.N, dtype=np.float32)
+            g = A.gain if np.ndim(A.gain) > 0 else np.full(self.N, A.gain, dtype=np.float32)
+            return A.animate(t), A.col, g, np.zeros(self.N, dtype=np.float32)
         return self._morph(A, B, t, s)
 
     # ---------- 文字叠加 ----------
@@ -519,5 +637,7 @@ class DebaoIntro:
 
         self._overlay(canvas, t, cam)
 
-        fade = ramp(t, 0.0, 0.55) * (1.0 - ramp(t, 14.35, 14.95))
+        fade = ramp(t, 0.0, 0.55)
+        if self.fade_out:
+            fade *= 1.0 - ramp(t, 14.35, 14.95)
         return r.finish(canvas, idx, exposure=1.24 * fade)
